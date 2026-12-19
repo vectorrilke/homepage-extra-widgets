@@ -2,10 +2,7 @@
 
 Lists the Docker images that have an update available, found by [Cup](https://github.com/sergi0g/cup). It can also send you an [ntfy](https://ntfy.sh) notification about new updates.
 
-```
-nginx          new build
-jellyfin           minor
-```
+![Cup updates widget](../images/cup-updates.png)
 
 ## Requirements
 

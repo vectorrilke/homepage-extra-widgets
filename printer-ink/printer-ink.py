@@ -59,10 +59,10 @@ def walk(host, community, column):
 
 
 def percent(maximum, level):
-    """Negative values mean 'unknown' in Printer-MIB."""
+    """Text such as '72%'. Negative values mean 'unknown' in Printer-MIB: 'N/A'."""
     if maximum > 0 and level >= 0:
-        return round(level * 100 / maximum)
-    return None
+        return f"{round(level * 100 / maximum)}%"
+    return "N/A"
 
 
 def build_levels(names, maximums, levels):

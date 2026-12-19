@@ -2,10 +2,7 @@
 
 Shows how many devices are in your Zigbee2MQTT network, how many are routers and end devices, and how many have a weak link.
 
-```
-Devices   Router   End device   LQI <50
-   9         3          6           2
-```
+![Zigbee stats widget](../images/zigbee-stats.png)
 
 The script only reads Zigbee2MQTT's files. It does not connect to MQTT and changes nothing.
 

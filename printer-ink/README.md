@@ -2,10 +2,7 @@
 
 Shows the ink or toner level of each cartridge in your network printer.
 
-```
-  B      C      M      Y
-  8%    72%    69%    69%
-```
+![Printer ink widget](../images/printer-ink.png)
 
 It reads the standard "printer supplies" SNMP table (Printer-MIB), so it is not tied to one brand. It has been tested with one Epson inkjet.
 
@@ -66,12 +63,14 @@ curl http://localhost:8089/printer.json
 ```json
 {
   "updated": "2026-01-15T14:20:00+01:00",
-  "B": 8,
-  "C": 72,
-  "M": 69,
-  "Y": 69
+  "B": "8%",
+  "C": "72%",
+  "M": "69%",
+  "Y": "69%"
 }
 ```
+
+A cartridge whose level the printer does not report shows `N/A`.
 
 **Check your names.** Each cartridge is stored under the first letter of the name your printer reports. If two cartridges start with the same letter (say "Black" and "Blue"), both use their full name. Use whatever you see in the JSON as `field` in the widget.
 
@@ -103,16 +102,16 @@ Add to `services.yaml`, under one of your groups:
           mappings:
             - field: B
               label: B
-              format: percent
+              format: text
             - field: C
               label: C
-              format: percent
+              format: text
             - field: M
               label: M
-              format: percent
+              format: text
             - field: Y
               label: Y
-              format: percent
+              format: text
 ```
 
 The default layout shows at most four values. With more cartridges, add `display: list`.
@@ -130,16 +129,16 @@ A sleeping or switched-off printer does not answer, and the widget keeps the las
           mappings:
             - field: B
               label: Black
-              format: percent
+              format: text
             - field: C
               label: Cyan
-              format: percent
+              format: text
             - field: M
               label: Magenta
-              format: percent
+              format: text
             - field: Y
               label: Yellow
-              format: percent
+              format: text
             - field: updated
               label: Updated
               format: relativeDate
@@ -153,7 +152,8 @@ See also the [main README](../README.md#troubleshooting).
 |---|---|
 | `no answer from ...` in the log | Printer off or asleep (normal now and then), wrong `PRINTER_HOST`, SNMP disabled, or wrong community |
 | `did not return supply levels` | The printer does not support Printer-MIB over SNMP |
-| Widget shows `NaN%` | The printer does not report a level for that cartridge, or `field` does not match a name in `printer.json` |
+| Widget shows `N/A` | The printer does not report a level for that cartridge |
+| Widget shows `-` | `field` does not match a name in `printer.json` |
 
 ## Uninstall
 
