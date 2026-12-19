@@ -1,0 +1,11 @@
+# Small web server that lets Homepage read the JSON files in data/.
+# Shared by all widgets. Not needed if you already serve data/ another way.
+services:
+  widgets-data:
+    image: nginx:alpine
+    container_name: homepage-widgets-data
+    volumes:
+      - ./data:/usr/share/nginx/html:ro
+    ports:
+      - "${DATA_PORT:-8089}:80"
+    restart: unless-stopped

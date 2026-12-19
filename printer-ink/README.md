@@ -1,0 +1,164 @@
+# Printer ink widget
+
+Shows the ink or toner level of each cartridge in your network printer.
+
+```
+  B      C      M      Y
+  8%    72%    69%    69%
+```
+
+It reads the standard "printer supplies" SNMP table (Printer-MIB), so it is not tied to one brand. It has been tested with one Epson inkjet.
+
+## Requirements
+
+- A network printer with SNMP v2c enabled (look in the printer's web settings)
+- The `snmpwalk` command:
+
+  ```bash
+  sudo apt install snmp
+  ```
+
+- Python 3, cron, Homepage
+- Docker for the small web server (or your own web server, see the [main README](../README.md#the-web-server))
+
+## Install
+
+Get the files (skip if you already cloned them for another widget):
+
+```bash
+git clone https://github.com/vectorrilke/homepage-extra-widgets.git ~/homepage-extra-widgets
+```
+
+Create your settings file, then set `PRINTER_HOST` in it:
+
+```bash
+cp ~/homepage-extra-widgets/printer-ink/config.env.example ~/homepage-extra-widgets/printer-ink/config.env
+```
+
+Start the web server (skip if it is already running):
+
+```bash
+cd ~/homepage-extra-widgets && docker compose up -d
+```
+
+## Settings
+
+In `config.env`. A real environment variable with the same name overrides it.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `PRINTER_HOST` | none, **required** | Printer's hostname or IP address |
+| `SNMP_COMMUNITY` | `public` | SNMP read community |
+| `OUTPUT_DIR` | `../data` | Where `printer.json` is written |
+
+## Test
+
+With the printer switched on. No output means success:
+
+```bash
+~/homepage-extra-widgets/printer-ink/printer-ink.py
+```
+
+```bash
+curl http://localhost:8089/printer.json
+```
+
+```json
+{
+  "updated": "2026-01-15T14:20:00+01:00",
+  "B": 8,
+  "C": 72,
+  "M": 69,
+  "Y": 69
+}
+```
+
+**Check your names.** Each cartridge is stored under the first letter of the name your printer reports. If two cartridges start with the same letter (say "Black" and "Blue"), both use their full name. Use whatever you see in the JSON as `field` in the widget.
+
+## Cron
+
+Suggested: twice an hour, `20,50 * * * *`.
+
+This command adds the line to your crontab (running it again replaces it):
+
+```bash
+( crontab -l 2>/dev/null | grep -vF 'homepage-extra-widgets/printer-ink/printer-ink.py'; echo '20,50 * * * * "$HOME/homepage-extra-widgets/printer-ink/printer-ink.py" >> "$HOME/homepage-extra-widgets/printer-ink/printer-ink.log" 2>&1' ) | crontab -
+```
+
+If you cloned somewhere else, change the paths.
+
+## Homepage
+
+Add to `services.yaml`, under one of your groups:
+
+```yaml
+- Smarthome:
+    - Printer:
+        href: http://printer.local
+        icon: mdi-printer
+        widget:
+          type: customapi
+          url: http://localhost:8089/printer.json
+          refreshInterval: 1800000
+          mappings:
+            - field: B
+              label: B
+              format: percent
+            - field: C
+              label: C
+              format: percent
+            - field: M
+              label: M
+              format: percent
+            - field: Y
+              label: Y
+              format: percent
+```
+
+The default layout shows at most four values. With more cartridges, add `display: list`.
+
+### Optional: show when it was last updated
+
+A sleeping or switched-off printer does not answer, and the widget keeps the last values. This version shows their age:
+
+```yaml
+        widget:
+          type: customapi
+          url: http://localhost:8089/printer.json
+          refreshInterval: 1800000
+          display: list
+          mappings:
+            - field: B
+              label: Black
+              format: percent
+            - field: C
+              label: Cyan
+              format: percent
+            - field: M
+              label: Magenta
+              format: percent
+            - field: Y
+              label: Yellow
+              format: percent
+            - field: updated
+              label: Updated
+              format: relativeDate
+```
+
+## Troubleshooting
+
+See also the [main README](../README.md#troubleshooting).
+
+| Symptom | Check |
+|---|---|
+| `no answer from ...` in the log | Printer off or asleep (normal now and then), wrong `PRINTER_HOST`, SNMP disabled, or wrong community |
+| `did not return supply levels` | The printer does not support Printer-MIB over SNMP |
+| Widget shows `NaN%` | The printer does not report a level for that cartridge, or `field` does not match a name in `printer.json` |
+
+## Uninstall
+
+```bash
+crontab -l | grep -vF 'homepage-extra-widgets/printer-ink/printer-ink.py' | crontab -
+```
+
+Then delete `data/printer.json` and remove the service from `services.yaml`.

@@ -1,0 +1,11 @@
+# your own settings
+config.env
+.env
+
+# files the scripts create
+data/*
+!data/.gitkeep
+*.log
+notified.json
+*.tmp
+__pycache__/
