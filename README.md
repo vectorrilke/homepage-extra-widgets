@@ -67,7 +67,7 @@ Script [`zigbee2mqtt.py`](zigbee2mqtt/zigbee2mqtt.py) writes `data/zigbee.json`.
 |---|---|---|
 | `Z2M_DATA_DIR` | **required** | Zigbee2MQTT data folder |
 | `LQI_LIMIT` | `50` | Link quality below this counts as weak |
-| `OUTPUT_DIR` | `../data` | Where `zigbee.json` is written |
+| `OUTPUT_DIR` | `../data` | `zigbee.json` output location |
 
 **Suggested CRON:** `*/10 * * * *`
 
@@ -115,11 +115,11 @@ Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`
 | Setting | Default | Description |
 |---|---|---|
 | `CUP_URL` | `http://localhost:9000/api/v3/json` | Cup's JSON API |
-| `OUTPUT_DIR` | `../data` | Where `updates.json` is written |
+| `OUTPUT_DIR` | `../data` | `updates.json` output location |
 | `NTFY_URL` | empty (off) | ntfy topic URL for notifications |
 | `NTFY_TOKEN` | empty | ntfy access token, if needed |
-| `REMIND_HOURS` | `48` | Repeat pending updates this often, `0` = never |
-| `QUIET_HOURS` | `22-8` | No reminders in these hours |
+| `REMIND_HOURS` | `48` | repeat pending updates this often, `0` = never |
+| `QUIET_HOURS` | `22-8` | no reminders in these hours |
 
 **Suggested CRON:** `15,45 * * * *`
 
@@ -127,11 +127,10 @@ Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`
 
 ![Printer ink widget](images/printer-ink.png)
 
-Script [`printer-ink.py`](printer-ink/printer-ink.py) writes `data/printer.json`.
+Script [`printer-ink.py`](printer-ink/printer-ink.py) writes `data/printer.json`. Requires `snmp`.
 
 **[Full instructions & suggested setup](printer-ink/README.md)**
 
-Requires `snmp`.
 
 **JSON**
 
@@ -144,8 +143,6 @@ Requires `snmp`.
   "Y": "69%"
 }
 ```
-
-A level the printer does not report is `N/A`.
 
 **services.yaml**
 
@@ -177,9 +174,9 @@ A level the printer does not report is `N/A`.
 
 | Setting | Default | Description |
 |---|---|---|
-| `PRINTER_HOST` | **required** | Printer's hostname or IP address |
+| `PRINTER_HOST` | **required** | printer's hostname or IP address |
 | `SNMP_COMMUNITY` | `public` | SNMP read community |
-| `OUTPUT_DIR` | `../data` | Where `printer.json` is written |
+| `OUTPUT_DIR` | `../data` | `printer.json` output location |
 
 **Suggested CRON:** `20,50 * * * *`
 
@@ -207,16 +204,20 @@ cd ~/homepage-extra-widgets && docker compose up -d
 
 ### Troubleshooting
 
-- **Homepage shows an API error**
-  - On the server: `curl http://localhost:8089/<name>.json`
-- **`curl` works, Homepage still fails**
-  - `localhost` works only if Homepage uses `network_mode: host`. Otherwise use your server's IP address in the widget `url` (and don't bind the port to `127.0.0.1`)
-- **404 Not Found**
-  - The script has not run successfully yet. Run it by hand and read its message
-- **Values never change**
-  - Read the log in the widget's folder, and check `crontab -l`
-- **Works by hand, not from cron**
-  - Cron has a bare environment. Put settings in `config.env`, not in your shell profile
+> **Homepage shows an API error**
+>  - On the server: `curl http://localhost:8089/<name>.json`
+>
+> **`curl` works, Homepage still fails**
+>  - `localhost` works only if Homepage uses `network_mode: host`. Otherwise use your server's IP address in the widget `url` (and don't bind the port to `127.0.0.1`)
+>
+> **404 Not Found**
+>  - The script has not run successfully yet. Run it by hand and read its message
+>
+> **Values never change**
+>  - Read the log in the widget's folder, and check `crontab -l`
+>
+> **Works by hand, not from cron**
+>  - Cron has a bare environment. Put settings in `config.env`, not in your shell profile
 
 ## License
 
