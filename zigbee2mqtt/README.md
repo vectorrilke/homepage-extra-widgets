@@ -10,8 +10,6 @@ The script only reads Zigbee2MQTT's files. It does not connect to MQTT and chang
 
 - Zigbee2MQTT on the same machine, and its data folder (with `database.db` and `state.json`) readable by your user. With Docker, this is the host folder mounted into the container
 - Homepage
-- Linux with cron
-- Git
 - Python 3 (tested with 3.13, standard library only)
 - A web server for the JSON files (the included one needs Docker)
 
@@ -47,7 +45,7 @@ cd ~/homepage-extra-widgets && docker compose up -d
 
 In `config.env`. A real environment variable with the same name overrides it.
 
-| Setting | Default | Meaning |
+| Setting | Default | Description |
 |---|---|---|
 | `Z2M_DATA_DIR` | none, **required** | Zigbee2MQTT data folder |
 | `LQI_LIMIT` | `50` | Link quality below this counts as weak |
@@ -152,10 +150,10 @@ The default layout shows at most four values, so this version uses a list:
 
 See also the [main README](../README.md#troubleshooting).
 
-| Symptom | Check |
-|---|---|
-| `cannot read the device database` in the log | `Z2M_DATA_DIR` is wrong, or your user may not read the folder |
-| LQI count is always 0 | `state.json` must exist and contain `linkquality`. Devices that have not reported it are not counted |
+- **`cannot read the device database` in the log**
+  - `Z2M_DATA_DIR` is wrong, or your user may not read the folder
+- **LQI count is always 0**
+  - `state.json` must exist and contain `linkquality`. Devices that have not reported it are not counted
 
 ## Updating
 

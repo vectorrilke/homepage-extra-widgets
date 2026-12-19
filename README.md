@@ -63,7 +63,7 @@ Script [`zigbee2mqtt.py`](zigbee2mqtt/zigbee2mqtt.py) writes `data/zigbee.json`.
 
 **Settings** (`zigbee2mqtt/config.env`)
 
-| Setting | Default | Meaning |
+| Setting | Default | Description |
 |---|---|---|
 | `Z2M_DATA_DIR` | **required** | Zigbee2MQTT data folder |
 | `LQI_LIMIT` | `50` | Link quality below this counts as weak |
@@ -112,7 +112,7 @@ Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`
 
 **Settings** (`cup-updates/config.env`)
 
-| Setting | Default | Meaning |
+| Setting | Default | Description |
 |---|---|---|
 | `CUP_URL` | `http://localhost:9000/api/v3/json` | Cup's JSON API |
 | `OUTPUT_DIR` | `../data` | Where `updates.json` is written |
@@ -175,7 +175,7 @@ A level the printer does not report is `N/A`.
 
 **Settings** (`printer-ink/config.env`)
 
-| Setting | Default | Meaning |
+| Setting | Default | Description |
 |---|---|---|
 | `PRINTER_HOST` | **required** | Printer's hostname or IP address |
 | `SNMP_COMMUNITY` | `public` | SNMP read community |
@@ -190,8 +190,6 @@ cron -> script -> data/*.json -> web server :8089 -> Homepage customapi widget
 ```
 
 - Homepage
-- Linux with cron
-- Git
 - Python 3 (tested with 3.13, standard library only)
 - A web server for the JSON files (the included one needs Docker)
 
@@ -209,13 +207,16 @@ cd ~/homepage-extra-widgets && docker compose up -d
 
 ### Troubleshooting
 
-| Problem | Check |
-|---|---|
-| Homepage shows an API error | On the server: `curl http://localhost:8089/<name>.json` |
-| `curl` works, Homepage still fails | `localhost` works only if Homepage uses `network_mode: host`. Otherwise use your server's IP address in the widget `url` (and don't bind the port to `127.0.0.1`) |
-| 404 Not Found | The script has not run successfully yet. Run it by hand and read its message |
-| Values never change | Read the log in the widget's folder, and check `crontab -l` |
-| Works by hand, not from cron | Cron has a bare environment. Put settings in `config.env`, not in your shell profile |
+- **Homepage shows an API error**
+  - On the server: `curl http://localhost:8089/<name>.json`
+- **`curl` works, Homepage still fails**
+  - `localhost` works only if Homepage uses `network_mode: host`. Otherwise use your server's IP address in the widget `url` (and don't bind the port to `127.0.0.1`)
+- **404 Not Found**
+  - The script has not run successfully yet. Run it by hand and read its message
+- **Values never change**
+  - Read the log in the widget's folder, and check `crontab -l`
+- **Works by hand, not from cron**
+  - Cron has a bare environment. Put settings in `config.env`, not in your shell profile
 
 ## License
 

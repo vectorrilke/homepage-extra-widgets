@@ -15,8 +15,6 @@ It reads the standard "printer supplies" SNMP table (Printer-MIB), so it is not 
   sudo apt install snmp
   ```
 - Homepage
-- Linux with cron
-- Git
 - Python 3 (tested with 3.13, standard library only)
 - A web server for the JSON files (the included one needs Docker)
 
@@ -50,7 +48,7 @@ cd ~/homepage-extra-widgets && docker compose up -d
 
 In `config.env`. A real environment variable with the same name overrides it.
 
-| Setting | Default | Meaning |
+| Setting | Default | Description |
 |---|---|---|
 | `PRINTER_HOST` | none, **required** | Printer's hostname or IP address |
 | `SNMP_COMMUNITY` | `public` | SNMP read community |
@@ -156,12 +154,14 @@ A sleeping or switched-off printer does not answer, and the widget keeps the las
 
 See also the [main README](../README.md#troubleshooting).
 
-| Symptom | Check |
-|---|---|
-| `no answer from ...` in the log | Printer off or asleep (normal now and then), wrong `PRINTER_HOST`, SNMP disabled, or wrong community |
-| `did not return supply levels` | The printer does not support Printer-MIB over SNMP |
-| Widget shows `N/A` | The printer does not report a level for that cartridge |
-| Widget shows `-` | `field` does not match a name in `printer.json` |
+- **`no answer from ...` in the log**
+  - Printer off or asleep (normal now and then), wrong `PRINTER_HOST`, SNMP disabled, or wrong community
+- **`did not return supply levels`**
+  - The printer does not support Printer-MIB over SNMP
+- **Widget shows `N/A`**
+  - The printer does not report a level for that cartridge
+- **Widget shows `-`**
+  - `field` does not match a name in `printer.json`
 
 ## Updating
 

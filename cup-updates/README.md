@@ -8,8 +8,6 @@ Lists the Docker images that have an update available, found by [Cup](https://gi
 
 - [Cup](https://github.com/sergi0g/cup) running as a server (`cup serve`), so that `http://<host>:<port>/api/v3/json` answers
 - Homepage
-- Linux with cron
-- Git
 - Python 3 (tested with 3.13, standard library only)
 - A web server for the JSON files (the included one needs Docker)
 
@@ -43,7 +41,7 @@ cd ~/homepage-extra-widgets && docker compose up -d
 
 In `config.env`. A real environment variable with the same name overrides it.
 
-| Setting | Default | Meaning |
+| Setting | Default | Description |
 |---|---|---|
 | `CUP_URL` | `http://localhost:9000/api/v3/json` | Cup's JSON API |
 | `OUTPUT_DIR` | `../data` | Where `updates.json` is written |
@@ -150,11 +148,14 @@ Set `NTFY_URL` in `config.env`, for example `https://ntfy.sh/your-hard-to-guess-
 
 See also the [main README](../README.md#troubleshooting).
 
-| Message in `cup-updates.log` | Check |
-|---|---|
-| `cannot read Cup: ... Connection refused` | Is Cup running? Is the port in `CUP_URL` right? |
-| `cannot read Cup: answer has no 'images' list` | `CUP_URL` must end in `/api/v3/json` |
-| `ntfy failed` | `NTFY_URL` and `NTFY_TOKEN`. The script tries again next run |
+Messages in `cup-updates.log`:
+
+- **`cannot read Cup: ... Connection refused`**
+  - Is Cup running? Is the port in `CUP_URL` right?
+- **`cannot read Cup: answer has no 'images' list`**
+  - `CUP_URL` must end in `/api/v3/json`
+- **`ntfy failed`**
+  - `NTFY_URL` and `NTFY_TOKEN`. The script tries again next run
 
 ## Updating
 
