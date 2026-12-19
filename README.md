@@ -4,21 +4,80 @@ Small scripts that add widgets to [Homepage](https://gethomepage.dev) for things
 
 The widgets are independent: **pick the one you want and ignore the rest.**
 
+- **[Zigbee2MQTT](#zigbee2mqtt)**
+  - Shows: number of devices, routers, end devices and weak links
+  - Needs: Zigbee2MQTT's data folder on the same machine
 - **[Cup updates](#cup-updates)**
   - Shows: Docker images with an update available, optional [ntfy](https://ntfy.sh) notifications
   - Needs: [Cup](https://github.com/sergi0g/cup) running as a server
 - **[Printer ink](#printer-ink)**
   - Shows: ink or toner level of each cartridge
-  - Needs: a network printer with SNMP, the `snmpwalk` command
-- **[Zigbee stats](#zigbee-stats)**
-  - Shows: number of devices, routers, end devices and weak links
-  - Needs: Zigbee2MQTT's data folder on the same machine
+  - Needs: a network printer with SNMP, the `snmp` package
+
+## Zigbee2MQTT
+
+![Zigbee2MQTT widget](images/zigbee2mqtt.png)
+
+Script [`zigbee2mqtt.py`](zigbee2mqtt/zigbee2mqtt.py) writes `data/zigbee.json`.
+
+**[Full instructions & suggested setup](zigbee2mqtt/README.md)**
+
+**JSON**
+
+```json
+{
+  "devices": 9,
+  "routers": 3,
+  "end_devices": 6,
+  "low_lqi": 2,
+  "updated": "2026-01-15T14:20:00+01:00"
+}
+```
+
+**services.yaml**
+
+```yaml
+- Smarthome:
+    - Zigbee2MQTT:
+        href: http://your-server:8080
+        icon: sh-zigbee2mqtt-light.svg
+        widget:
+          type: customapi
+          url: http://localhost:8089/zigbee.json
+          refreshInterval: 300000
+          display: block
+          mappings:
+            - field: devices
+              label: Devices
+              format: number
+            - field: routers
+              label: Router
+              format: number
+            - field: end_devices
+              label: End device
+              format: number
+            - field: low_lqi
+              label: LQI <50
+              format: number
+```
+
+**Settings** (`zigbee2mqtt/config.env`)
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Z2M_DATA_DIR` | **required** | Zigbee2MQTT data folder |
+| `LQI_LIMIT` | `50` | Link quality below this counts as weak |
+| `OUTPUT_DIR` | `../data` | Where `zigbee.json` is written |
+
+**Suggested CRON:** `*/10 * * * *`
 
 ## Cup updates
 
 ![Cup updates widget](images/cup-updates.png)
 
-Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`. [Full instructions](cup-updates/README.md)
+Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`.
+
+**[Full instructions & suggested setup](cup-updates/README.md)**
 
 **JSON**
 
@@ -62,17 +121,17 @@ Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`
 | `REMIND_HOURS` | `48` | Repeat pending updates this often, `0` = never |
 | `QUIET_HOURS` | `22-8` | No reminders in these hours |
 
-**Cron**, twice an hour:
-
-```bash
-( crontab -l 2>/dev/null | grep -vF 'homepage-extra-widgets/cup-updates/cup-updates.py'; echo '15,45 * * * * "$HOME/homepage-extra-widgets/cup-updates/cup-updates.py" >> "$HOME/homepage-extra-widgets/cup-updates/cup-updates.log" 2>&1' ) | crontab -
-```
+**Suggested CRON:** `15,45 * * * *`
 
 ## Printer ink
 
 ![Printer ink widget](images/printer-ink.png)
 
-Script [`printer-ink.py`](printer-ink/printer-ink.py) writes `data/printer.json`. [Full instructions](printer-ink/README.md)
+Script [`printer-ink.py`](printer-ink/printer-ink.py) writes `data/printer.json`.
+
+**[Full instructions & suggested setup](printer-ink/README.md)**
+
+Requires `snmp`.
 
 **JSON**
 
@@ -122,70 +181,7 @@ A level the printer does not report is `N/A`.
 | `SNMP_COMMUNITY` | `public` | SNMP read community |
 | `OUTPUT_DIR` | `../data` | Where `printer.json` is written |
 
-**Cron**, twice an hour:
-
-```bash
-( crontab -l 2>/dev/null | grep -vF 'homepage-extra-widgets/printer-ink/printer-ink.py'; echo '20,50 * * * * "$HOME/homepage-extra-widgets/printer-ink/printer-ink.py" >> "$HOME/homepage-extra-widgets/printer-ink/printer-ink.log" 2>&1' ) | crontab -
-```
-
-## Zigbee stats
-
-![Zigbee stats widget](images/zigbee-stats.png)
-
-Script [`zigbee-stats.py`](zigbee-stats/zigbee-stats.py) writes `data/zigbee.json`. [Full instructions](zigbee-stats/README.md)
-
-**JSON**
-
-```json
-{
-  "devices": 9,
-  "routers": 3,
-  "end_devices": 6,
-  "low_lqi": 2,
-  "updated": "2026-01-15T14:20:00+01:00"
-}
-```
-
-**services.yaml**
-
-```yaml
-- Smarthome:
-    - Zigbee2MQTT:
-        href: http://your-server:8080
-        icon: sh-zigbee2mqtt-light.svg
-        widget:
-          type: customapi
-          url: http://localhost:8089/zigbee.json
-          refreshInterval: 300000
-          display: block
-          mappings:
-            - field: devices
-              label: Devices
-              format: number
-            - field: routers
-              label: Router
-              format: number
-            - field: end_devices
-              label: End device
-              format: number
-            - field: low_lqi
-              label: LQI <50
-              format: number
-```
-
-**Settings** (`zigbee-stats/config.env`)
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `Z2M_DATA_DIR` | **required** | Zigbee2MQTT data folder |
-| `LQI_LIMIT` | `50` | Link quality below this counts as weak |
-| `OUTPUT_DIR` | `../data` | Where `zigbee.json` is written |
-
-**Cron**, every 10 minutes:
-
-```bash
-( crontab -l 2>/dev/null | grep -vF 'homepage-extra-widgets/zigbee-stats/zigbee-stats.py'; echo '*/10 * * * * "$HOME/homepage-extra-widgets/zigbee-stats/zigbee-stats.py" >> "$HOME/homepage-extra-widgets/zigbee-stats/zigbee-stats.log" 2>&1' ) | crontab -
-```
+**Suggested CRON:** `20,50 * * * *`
 
 ## Requisites
 
@@ -207,7 +203,7 @@ Homepage's `customapi` widget reads a URL, so the JSON files have to be served o
 cd ~/homepage-extra-widgets && docker compose up -d
 ```
 
-- **Already have a web server?** Serve the `data/` folder with it and skip this.
+- **Existing web server:** the container only serves static files, so any HTTP server can replace it. Expose `data/` read-only (for example with nginx `root` or Caddy `file_server`), point the widget `url` at it and skip `docker compose`.
 - **Port:** 8089. To change it, create a file `.env` next to `compose.yaml` with `DATA_PORT=9123`.
 - **Access:** anyone who can reach the port can read the JSON files (image names, ink levels, device counts; no passwords). If Homepage uses host networking, `DATA_PORT=127.0.0.1:8089` keeps them private to the server; then use `http://127.0.0.1:8089/...` in the widget `url`.
 
@@ -220,14 +216,6 @@ cd ~/homepage-extra-widgets && docker compose up -d
 | 404 Not Found | The script has not run successfully yet. Run it by hand and read its message |
 | Values never change | Read the log in the widget's folder, and check `crontab -l` |
 | Works by hand, not from cron | Cron has a bare environment. Put settings in `config.env`, not in your shell profile |
-
-### Updating
-
-```bash
-cd ~/homepage-extra-widgets && git pull
-```
-
-Your `config.env` files stay as they are.
 
 ## License
 

@@ -6,17 +6,19 @@ Shows the ink or toner level of each cartridge in your network printer.
 
 It reads the standard "printer supplies" SNMP table (Printer-MIB), so it is not tied to one brand. It has been tested with one Epson inkjet.
 
-## Requirements
+## Requisites
 
 - A network printer with SNMP v2c enabled (look in the printer's web settings)
-- The `snmpwalk` command:
+- `snmp` (the `snmpwalk` command):
 
   ```bash
   sudo apt install snmp
   ```
-
-- Python 3, cron, Homepage
-- Docker for the small web server (or your own web server, see the [main README](../README.md#the-web-server))
+- Homepage
+- Linux with cron
+- Git
+- Python 3 (tested with 3.13, standard library only)
+- A web server for the JSON files (the included one needs Docker)
 
 ## Install
 
@@ -32,11 +34,17 @@ Create your settings file, then set `PRINTER_HOST` in it:
 cp ~/homepage-extra-widgets/printer-ink/config.env.example ~/homepage-extra-widgets/printer-ink/config.env
 ```
 
-Start the web server (skip if it is already running):
+### The web server
+
+Homepage's `customapi` widget reads a URL, so the JSON files have to be served over HTTP. One small nginx container does that for all widgets. Skip the command if it is already running:
 
 ```bash
 cd ~/homepage-extra-widgets && docker compose up -d
 ```
+
+- **Existing web server:** the container only serves static files, so any HTTP server can replace it. Expose `data/` read-only (for example with nginx `root` or Caddy `file_server`), point the widget `url` at it and skip `docker compose`.
+- **Port:** 8089. To change it, create a file `.env` next to `compose.yaml` with `DATA_PORT=9123`.
+- **Access:** anyone who can reach the port can read the JSON files (image names, ink levels, device counts; no passwords). If Homepage uses host networking, `DATA_PORT=127.0.0.1:8089` keeps them private to the server; then use `http://127.0.0.1:8089/...` in the widget `url`.
 
 ## Settings
 
@@ -74,9 +82,9 @@ A cartridge whose level the printer does not report shows `N/A`.
 
 **Check your names.** Each cartridge is stored under the first letter of the name your printer reports. If two cartridges start with the same letter (say "Black" and "Blue"), both use their full name. Use whatever you see in the JSON as `field` in the widget.
 
-## Cron
+## CRON
 
-Suggested: twice an hour, `20,50 * * * *`.
+**Suggested CRON:** `20,50 * * * *`
 
 This command adds the line to your crontab (running it again replaces it):
 
@@ -86,7 +94,7 @@ This command adds the line to your crontab (running it again replaces it):
 
 If you cloned somewhere else, change the paths.
 
-## Homepage
+## services.yaml
 
 Add to `services.yaml`, under one of your groups:
 
@@ -155,6 +163,14 @@ See also the [main README](../README.md#troubleshooting).
 | Widget shows `N/A` | The printer does not report a level for that cartridge |
 | Widget shows `-` | `field` does not match a name in `printer.json` |
 
+## Updating
+
+```bash
+cd ~/homepage-extra-widgets && git pull
+```
+
+Your `config.env` stays as it is.
+
 ## Uninstall
 
 ```bash
@@ -162,3 +178,11 @@ crontab -l | grep -vF 'homepage-extra-widgets/printer-ink/printer-ink.py' | cron
 ```
 
 Then delete `data/printer.json` and remove the service from `services.yaml`.
+
+## License
+
+[MIT](../LICENSE)
+
+## More of my projects
+
+[dev.rilke.io](https://dev.rilke.io)
