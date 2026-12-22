@@ -7,8 +7,6 @@
 Collection of python scripts that add widgets to [Homepage](https://gethomepage.dev) for services that have no widget support. 
 When I set up my homelab quite recently and chose *Homepage* as a *landing page*, it bothered me that there is no support **[Zigbee2MQTT](https://github.com/Koenkk/zigbee2mqtt)** docker container. I also quite enjoy **[Cup](https://github.com/sergi0g/cup)** service for simple check for available docker updates so it was logical to widgetize it too. And finally for **Printer support**, I was just caught up in playful mood. I used Claude to "anonymize" my scripts and prepare them for use by other people since I thought they may come handy to others and therefore wanted to share my work.
 
-&nbsp;
-
 - **[Zigbee2MQTT](#zigbee2mqtt)**
   - Shows: number of devices, routers, end devices and weak links
   - Needs: Zigbee2MQTT's data folder on the same machine
@@ -18,6 +16,23 @@ When I set up my homelab quite recently and chose *Homepage* as a *landing page*
 - **[Printer ink](#printer-ink)**
   - Shows: ink or toner level of each cartridge
   - Needs: a network printer with SNMP, the `snmp` package
+
+## Requisites
+
+- Homepage
+- Python 3 (tested with 3.13)
+- A web server for the JSON files (the included one needs Docker)
+
+
+### The web server
+Homepage's `customapi` widget reads a URL, so the JSON files have to be served over HTTP. One small nginx container does that for all widgets:
+```bash
+cd ~/homepage-extra-widgets && docker compose up -d
+```
+> [!NOTE]  
+> - **Existing web server:** the container only serves static files, so any HTTP server can replace it. Expose `data/` read-only (for example with nginx `root` or Caddy `file_server`), point the widget `url` at it and skip `docker compose`.
+> - **Port:** 8089. To change it, create a file `.env` next to `compose.yaml` with `DATA_PORT=9123`.
+> - **Access:** anyone who can reach the port can read the JSON files (image names, ink levels, device counts; no passwords). If Homepage uses host networking, `DATA_PORT=127.0.0.1:8089` keeps them private to the server; then use `http://127.0.0.1:8089/...` in the widget `url`.
 
 ## Zigbee2MQTT
 
@@ -187,29 +202,9 @@ Script [`printer-ink.py`](printer-ink/printer-ink.py) writes `data/printer.json`
 
 **Suggested CRON:** `20,50 * * * *`
 
-## Requisites
 
-```
-cron -> script -> data/*.json -> web server :8089 -> Homepage customapi widget
-```
 
-- Homepage
-- Python 3 (tested with 3.13, standard library only)
-- A web server for the JSON files (the included one needs Docker)
-
-### The web server
-
-Homepage's `customapi` widget reads a URL, so the JSON files have to be served over HTTP. One small nginx container does that for all widgets:
-
-```bash
-cd ~/homepage-extra-widgets && docker compose up -d
-```
-
-- **Existing web server:** the container only serves static files, so any HTTP server can replace it. Expose `data/` read-only (for example with nginx `root` or Caddy `file_server`), point the widget `url` at it and skip `docker compose`.
-- **Port:** 8089. To change it, create a file `.env` next to `compose.yaml` with `DATA_PORT=9123`.
-- **Access:** anyone who can reach the port can read the JSON files (image names, ink levels, device counts; no passwords). If Homepage uses host networking, `DATA_PORT=127.0.0.1:8089` keeps them private to the server; then use `http://127.0.0.1:8089/...` in the widget `url`.
-
-### Troubleshooting
+## Troubleshooting
 
 > **Homepage shows an API error**
 >  - On the server: `curl http://localhost:8089/<name>.json`
