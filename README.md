@@ -34,6 +34,8 @@ cd ~/homepage-extra-widgets && docker compose up -d
 > - **Port:** 8089. To change it, create a file `.env` next to `compose.yaml` with `DATA_PORT=9123`.
 > - **Access:** anyone who can reach the port can read the JSON files (image names, ink levels, device counts; no passwords). If Homepage uses host networking, `DATA_PORT=127.0.0.1:8089` keeps them private to the server; then use `http://127.0.0.1:8089/...` in the widget `url`.
 
+&nbsp;
+
 ## Zigbee2MQTT
 
 ![Zigbee2MQTT widget](images/zigbee2mqtt.png)
@@ -91,6 +93,8 @@ Script [`zigbee2mqtt.py`](zigbee2mqtt/zigbee2mqtt.py) writes `data/zigbee.json`.
 
 **Suggested CRON:** `*/10 * * * *`
 
+&nbsp;
+
 ## Cup updates
 
 ![Cup updates widget](images/cup-updates.png)
@@ -143,7 +147,9 @@ I use script to send notifications via **[ntfy](https://github.com/binwiederhier
 | `REMIND_HOURS` | `48` | repeat pending updates this often, `0` = never |
 | `QUIET_HOURS` | `22-8` | no reminders in these hours |
 
-**Suggested CRON:** `15,45 * * * *`
+**Suggested CRON:** set cron few minutes after Cup runs, if Cup is set to `10,40 * * * *`, then widget script in crontable `15,45 * * * *`
+
+&nbsp; 
 
 ## Printer ink
 
@@ -202,7 +208,7 @@ Script [`printer-ink.py`](printer-ink/printer-ink.py) writes `data/printer.json`
 
 **Suggested CRON:** `20,50 * * * *`
 
-
+&nbsp;
 
 ## Troubleshooting
 
