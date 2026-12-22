@@ -1,8 +1,7 @@
-# Homepage extra widgets
+# Z2M, Cup and printer ink stats widgets for Homepage
 
-Small scripts that add widgets to [Homepage](https://gethomepage.dev) for things it has no built-in widget for. This is an unofficial project, not part of Homepage.
+Small scripts that add widgets to [Homepage](https://gethomepage.dev) for services that have no widget support.
 
-The widgets are independent: **pick the one you want and ignore the rest.**
 
 - **[Zigbee2MQTT](#zigbee2mqtt)**
   - Shows: number of devices, routers, end devices and weak links
