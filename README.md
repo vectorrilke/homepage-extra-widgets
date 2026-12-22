@@ -1,7 +1,13 @@
-# Z2M, Cup and printer ink stats widgets for Homepage
+# Homepage extra widgets
 
-Small scripts that add widgets to [Homepage](https://gethomepage.dev) for services that have no widget support.
+**Z2M, Cup and printer ink stats widgets for [Homepage](https://gethomepage.dev) by GetHomepage.dev.**
 
+&nbsp;
+
+Collection of python scripts that add widgets to [Homepage](https://gethomepage.dev) for services that have no widget support. 
+When I set up my homelab quite recently and chose *Homepage* as a *landing page*, it bothered me that there is no support **[Zigbee2MQTT](https://github.com/Koenkk/zigbee2mqtt)** docker container. I also quite enjoy **[Cup](https://github.com/sergi0g/cup)** service for simple check for available docker updates so it was logical to widgetize it too. And finally for **Printer support**, I was just caught up in playful mood. I used Claude to "anonymize" my scripts and prepare them for use by other people since I thought they may come handy to others and therefore wanted to share my work.
+
+&nbsp;
 
 - **[Zigbee2MQTT](#zigbee2mqtt)**
   - Shows: number of devices, routers, end devices and weak links
@@ -74,7 +80,9 @@ Script [`zigbee2mqtt.py`](zigbee2mqtt/zigbee2mqtt.py) writes `data/zigbee.json`.
 
 ![Cup updates widget](images/cup-updates.png)
 
-Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`.
+Script [`cup-updates.py`](cup-updates/cup-updates.py) writes `data/updates.json`. 
+
+I use script to send notifications via **[ntfy](https://github.com/binwiederhier/ntfy)** for updates, so that's included too.
 
 **[Full instructions & suggested setup](cup-updates/README.md)**
 
